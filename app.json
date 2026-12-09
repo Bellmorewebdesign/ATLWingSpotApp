@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "ATL Wing Spot",
+    "slug": "atl-wing-spot",
+    "scheme": "atlwingspot",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f6efe1",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.atlwingspot.app"
+    },
+    "android": {
+      "package": "com.atlwingspot.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#29c1db",
+        "foregroundImage": "./assets/icon.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 240,
+          "resizeMode": "contain",
+          "backgroundColor": "#f6efe1"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
