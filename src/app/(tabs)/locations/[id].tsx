@@ -6,7 +6,7 @@ import { Button } from '../../../components/Button'
 import { LOCATIONS } from '../../../data/locations'
 import { directionsUrl, fullAddress, openExternal, stateName, telUrl } from '../../../lib/links'
 import { useSelectedLocation } from '../../../lib/selectedLocation'
-import { colors, fonts, radius, space } from '../../../theme'
+import { colors, displayLineHeight, fonts, radius, space } from '../../../theme'
 
 export default function LocationDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -69,7 +69,7 @@ export default function LocationDetailScreen() {
             onPress={() => openExternal(tel, 'the phone app')}
           />
         ) : null}
-        {loc.order ? (
+        {loc.orderUrl ? (
           <Button
             label={isMine ? 'Order from this location' : 'Order from here'}
             icon="bag-handle"
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   content: { padding: space.xl, paddingBottom: space.xxxl },
   kicker: { fontFamily: fonts.bodyHeavy, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.orangeDeep },
-  title: { fontFamily: fonts.display, fontSize: 44, lineHeight: 52, textTransform: 'uppercase', color: colors.ink },
+  title: { fontFamily: fonts.display, fontSize: 44, lineHeight: displayLineHeight(44), textTransform: 'uppercase', color: colors.ink },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',

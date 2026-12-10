@@ -6,7 +6,7 @@ import { Button } from '../../../components/Button'
 import { ORDER_BANNER } from '../../../data/brand'
 import { directionsUrl, openExternal, telUrl } from '../../../lib/links'
 import { useSelectedLocation } from '../../../lib/selectedLocation'
-import { colors, fonts, radius, space } from '../../../theme'
+import { colors, displayLineHeight, fonts, radius, space } from '../../../theme'
 
 export default function OrderScreen() {
   const { location: loc, ready } = useSelectedLocation()
@@ -71,29 +71,14 @@ export default function OrderScreen() {
             <Text style={styles.changeText}>Change location</Text>
           </Pressable>
 
-          {loc.order ? (
-            <>
-              <Button
-                label="Order on Snackpass"
-                icon="open-outline"
-                size="lg"
-                hint="Opens in your browser"
-                onPress={() => openExternal(loc.order!.url, 'Snackpass')}
-                accessibilityHint={`Opens ATL Wing Spot's Snackpass ordering page in your browser`}
-              />
-              {loc.order.scope === 'brand' ? (
-                <View style={styles.tip}>
-                  <Ionicons name="information-circle" size={22} color={colors.cyanInk} />
-                  <Text style={styles.tipText}>
-                    Snackpass opens on ATL Wing Spot's ordering page. Choose{' '}
-                    <Text style={styles.tipStrong}>
-                      {loc.name} ({loc.street})
-                    </Text>{' '}
-                    there before you add items.
-                  </Text>
-                </View>
-              ) : null}
-            </>
+          {loc.orderUrl ? (
+            <Button
+              label="Order on Snackpass"
+              icon="open-outline"
+              size="lg"
+              onPress={() => openExternal(loc.orderUrl!, 'Snackpass')}
+              accessibilityHint={`Opens ATL Wing Spot ${loc.name}'s Snackpass ordering page`}
+            />
           ) : (
             <View style={styles.unavailable}>
               <Ionicons name="alert-circle" size={22} color={colors.inkMute} />
@@ -128,10 +113,6 @@ export default function OrderScreen() {
           </View>
         </View>
       )}
-
-      <Text style={styles.footnote}>
-        Ordering and payment happen on Snackpass. This app doesn't take payments or store card details.
-      </Text>
     </ScrollView>
   )
 }
@@ -142,7 +123,7 @@ const styles = StyleSheet.create({
   content: { paddingBottom: space.xxxl },
   banner: { backgroundColor: colors.paper },
   block: { paddingHorizontal: space.xl, paddingTop: space.xl, gap: space.lg },
-  h1: { fontFamily: fonts.display, fontSize: 36, lineHeight: 44, textTransform: 'uppercase', color: colors.ink },
+  h1: { fontFamily: fonts.display, fontSize: 36, lineHeight: displayLineHeight(36), textTransform: 'uppercase', color: colors.ink },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.inkSoft },
   label: { fontFamily: fonts.bodyHeavy, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.orangeDeep },
   storeCard: {
@@ -163,20 +144,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  storeName: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, textTransform: 'uppercase', color: colors.ink },
+  storeName: { fontFamily: fonts.display, fontSize: 24, lineHeight: displayLineHeight(24), textTransform: 'uppercase', color: colors.ink },
   storeAddr: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 22, color: colors.inkSoft },
   storeHours: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: colors.cyanInk, marginTop: 6 },
   change: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 44, marginTop: -space.sm },
   changeText: { fontFamily: fonts.bodyHeavy, fontSize: 15, color: colors.orangeDeep },
-  tip: {
-    flexDirection: 'row',
-    gap: space.md,
-    backgroundColor: colors.cyanTint,
-    borderRadius: radius.md,
-    padding: space.lg,
-  },
-  tipText: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink },
-  tipStrong: { fontFamily: fonts.bodyHeavy },
   unavailable: {
     flexDirection: 'row',
     gap: space.md,
@@ -187,13 +159,4 @@ const styles = StyleSheet.create({
   unavailableTitle: { fontFamily: fonts.bodyHeavy, fontSize: 16, color: colors.ink },
   unavailableBody: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
   secondary: { flexDirection: 'row', gap: space.md },
-  footnote: {
-    fontFamily: fonts.body,
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.inkMute,
-    textAlign: 'center',
-    paddingHorizontal: space.xxl,
-    marginTop: space.xxl,
-  },
 })

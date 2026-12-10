@@ -29,6 +29,13 @@ export const fonts = {
   bodyHeavy: 'Manrope_800ExtraBold',
 } as const
 
+/**
+ * Line height for the display font (Anton). Anton's capitals sit high and its
+ * natural line is 1.5× the size; a line much under 1.2× cuts the tops of the
+ * letters off on iPhone. 1.25× keeps them whole without spreading lines apart.
+ */
+export const displayLineHeight = (fontSize: number) => Math.round(fontSize * 1.25)
+
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, xxxl: 40 } as const
 
 export const radius = { sm: 8, md: 14, lg: 20, pill: 999 } as const

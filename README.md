@@ -9,8 +9,8 @@ Four tabs:
 | --- | --- |
 | **Home** | Logo, brand facts, food photo, **Order Now** and **Find a Location**, your saved location, a dish carousel that links into the menu. |
 | **Menu** | All 45 dishes in 12 categories, with category chips that jump to each section. |
-| **Locations** | Search by city, state (code or name) or ZIP. Shops are grouped by state. Each shop has a detail screen with **Directions** (Apple Maps on iOS) and a **Call** button, shown only when the shop has a phone number. |
-| **Order** | Choose a location (saved on the phone), see it clearly, then **Order on Snackpass** opens the shop's Snackpass link in the system browser (Safari). If a shop has no verified link, ordering shows as unavailable. |
+| **Locations** | Type any US town, city or ZIP code and the closest shops come up first, with distances (works offline; see `scripts/build-places.mjs`). A state like "NJ" lists that state's shops, and shop names, streets and areas like "Long Island" still match. Otherwise shops are grouped by state. Each shop has a detail screen with **Directions** (Apple Maps on iOS) and a **Call** button, shown only when the shop has a phone number. |
+| **Order** | Choose a location (saved on the phone), then **Order on Snackpass** opens that shop's own Snackpass ordering page. If a shop has no link, ordering shows as unavailable. |
 
 Not included: login, accounts, checkout, payments, loyalty, push notifications, backend.
 
@@ -99,8 +99,10 @@ src/
     brand.ts                  ordering URL, tagline, facts, featured dishes
     menu.ts                   menu categories + items
     locations.ts              shops, coming-soon cities, states, order links
+    places.ts                 GENERATED: US ZIP and town coordinates for the location search
   components/                 Button, LocationRow, LocationList, MenuItemRow
-  lib/                        links (maps/phone), search, saved location (AsyncStorage)
+  lib/                        links (maps/phone), search + places (nearest shops), saved location (AsyncStorage)
+scripts/build-places.mjs      regenerates src/data/places.ts
   theme/                      colours, fonts, spacing, header style
 assets/images/                logo + food photos (from the website)
 ```
@@ -122,10 +124,12 @@ Everything is copied from the website repository `Bellmorewebdesign/ATLwingSpot`
 
 ## Updating content
 
-- **Ordering links.** The website has one Snackpass link,
-  `https://order.snackpass.co/atlwingspot`, and every shop uses it. On that page the guest
-  picks their shop, so the Order screen tells them which shop to pick. When ATL provides a
-  shop's own Snackpass link, set that shop's `order` in `src/data/locations.ts` to
-  `{ url: '…', scope: 'shop' }`. Set `order: null` to show ordering as unavailable.
+- **Ordering links.** Each shop's `orderUrl` in `src/data/locations.ts` is its own Snackpass
+  page, from ATL's "Snackpass Ordering Links" sheet (December 2026). Nutley isn't on that sheet,
+  so it opens ATL's main Snackpass page (`https://order.snackpass.co/atlwingspot`) until its link
+  is added. Set `orderUrl: null` to show ordering as unavailable.
+- **Location search data.** `src/data/places.ts` is generated. After adding or moving a shop,
+  download the public-domain ZIP file named at the top of `scripts/build-places.mjs` and run
+  `node scripts/build-places.mjs <path to all_us_zipcodes.csv>` so distances include the new shop.
 - **Phones and hours.** Set `phone: null` to hide the Call button. Set `hours: null` to show "Hours not listed".
 - **Menu.** Edit `src/data/menu.ts`. There is no price field: the website doesn't publish prices.

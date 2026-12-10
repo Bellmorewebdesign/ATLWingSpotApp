@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button } from '../../../components/Button'
 import { BRAND_FACTS, FEATURED, HERO_IMAGE, LOGO, TAGLINE } from '../../../data/brand'
 import { useSelectedLocation } from '../../../lib/selectedLocation'
-import { colors, fonts, radius, space } from '../../../theme'
+import { colors, displayLineHeight, fonts, radius, space } from '../../../theme'
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets()
@@ -86,19 +86,9 @@ export default function HomeScreen() {
         ) : null}
       </View>
 
-      <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>What we're known for</Text>
-        <Pressable
-          onPress={() => router.navigate('/menu')}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel="See the full menu"
-          style={styles.seeAll}
-        >
-          <Text style={styles.seeAllText}>Full menu</Text>
-          <Ionicons name="arrow-forward" size={16} color={colors.orangeDeep} />
-        </Pressable>
-      </View>
+      <Text style={styles.sectionTitle} accessibilityRole="header">
+        What we're known for
+      </Text>
 
       <ScrollView
         horizontal
@@ -126,6 +116,10 @@ export default function HomeScreen() {
           </Pressable>
         ))}
       </ScrollView>
+
+      <View style={[styles.pad, styles.fullMenu]}>
+        <Button label="See the full menu" icon="restaurant" variant="outline" onPress={() => router.navigate('/menu')} />
+      </View>
     </ScrollView>
   )
 }
@@ -142,7 +136,7 @@ const styles = StyleSheet.create({
   tagline: {
     fontFamily: fonts.display,
     fontSize: 64,
-    lineHeight: 72,
+    lineHeight: displayLineHeight(64),
     textTransform: 'uppercase',
     color: colors.ink,
     marginTop: space.sm,
@@ -167,21 +161,21 @@ const styles = StyleSheet.create({
   },
   mySpotLabel: { fontFamily: fonts.bodyHeavy, fontSize: 11, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.cyanInk },
   mySpotName: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.ink, marginTop: 2 },
-  sectionHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  sectionTitle: {
+    fontFamily: fonts.display,
+    fontSize: 26,
+    lineHeight: displayLineHeight(26),
+    textTransform: 'uppercase',
+    color: colors.ink,
     paddingHorizontal: space.xl,
     marginTop: space.xxxl,
     marginBottom: space.md,
   },
-  sectionTitle: { fontFamily: fonts.display, fontSize: 26, textTransform: 'uppercase', color: colors.ink },
-  seeAll: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },
-  seeAllText: { fontFamily: fonts.bodyHeavy, fontSize: 15, color: colors.orangeDeep },
   carousel: { paddingHorizontal: space.xl, gap: space.md },
   card: { width: CARD_W, backgroundColor: colors.paper, borderRadius: radius.lg, overflow: 'hidden' },
   cardImg: { width: '100%', height: 170, backgroundColor: colors.paper },
   cardBody: { padding: space.lg, gap: 4 },
   cardName: { fontFamily: fonts.display, fontSize: 22, textTransform: 'uppercase', color: colors.ink },
+  fullMenu: { marginTop: space.xl },
   cardLine: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
 })

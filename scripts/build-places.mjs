@@ -1,0 +1,129 @@
+/**
+ * Generates src/data/places.ts: the coordinates the location search uses to
+ * find the shops closest to any US ZIP code, town or city a guest types.
+ *
+ * WHY A GENERATED TABLE
+ * The website's finder (Bellmorewebdesign/ATLwingSpot, app/src/data/zip-areas.js)
+ * only knows ZIP codes, and it stores the answer (the three nearest shops)
+ * rather than coordinates. The app also has to understand town and city names
+ * ("Merrick", "Newark NJ", "Plano"), so it ships coordinates instead and
+ * measures the distance on the phone. No network and no API key are needed,
+ * so search works offline and gives the same answer every time.
+ *
+ * SOURCE DATA
+ * The same public-domain file the website uses:
+ * midwire/free_zipcode_data, all_us_zipcodes.csv
+ *   https://raw.githubusercontent.com/midwire/free_zipcode_data/master/all_us_zipcodes.csv
+ * It is only needed to regenerate the table, so it is not committed:
+ *
+ *   node scripts/build-places.mjs /path/to/all_us_zipcodes.csv
+ *
+ * Re-run it after adding or moving a shop: each shop's position is the centre
+ * of its own ZIP (accurate to about a mile, like the website's).
+ *
+ * FORMAT (kept compact; the phone reads it lazily, on the first search)
+ * Coordinates are stored to 0.01° (about half a mile) as two 3-character
+ * base-36 numbers: latitude as (lat - 17) × 100 and longitude as
+ * (lon + 180) × 100.
+ *   ZIPS   one line per 3-digit prefix: the prefix, then 8 characters per ZIP
+ *          (the last 2 digits, then latitude and longitude).
+ *   TOWNS  one line per state: the state code, then "|"-separated towns, each
+ *          the town's name followed by the 6 characters of its centre (the
+ *          mean of its ZIPs).
+ */
+
+import { readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const LOCATIONS_TS = resolve(HERE, '../src/data/locations.ts')
+const OUT = resolve(HERE, '../src/data/places.ts')
+
+const csvPath = process.argv[2]
+if (!csvPath) {
+  console.error('usage: node scripts/build-places.mjs <all_us_zipcodes.csv>')
+  process.exit(1)
+}
+
+// Bounds that hold every ZIP in the fifty states. A few rows in the source have
+// a lost minus sign or swapped coordinates; those are dropped (the website's
+// script does the same).
+const inUS = (lat, lon) => lat >= 18 && lat <= 72 && lon >= -180 && lon <= -65
+
+const b36 = (n) => {
+  const s = Math.round(n).toString(36)
+  if (s.length > 3) throw new Error(`value ${n} does not fit in 3 base-36 characters`)
+  return s.padStart(3, '0')
+}
+const enc = (lat, lon) => b36((lat - 17) * 100) + b36((lon + 180) * 100)
+
+const zips = new Map() // '11554' -> {lat, lon}
+const towns = new Map() // 'NY|East Meadow' -> {state, name, lat[], lon[]}
+let dropped = 0
+
+for (const line of readFileSync(csvPath, 'utf8').split('\n').slice(1)) {
+  const f = line.split(',')
+  if (f.length < 7) continue
+  const zip = f[0].trim()
+  const name = f[1].trim()
+  const state = f[2].trim()
+  const lat = Number(f[5])
+  const lon = Number(f[6])
+  if (!/^\d{5}$/.test(zip) || !name || !/^[A-Z]{2}$/.test(state)) continue
+  if (!f[5] || !f[6] || !Number.isFinite(lat) || !Number.isFinite(lon) || !inUS(lat, lon)) {
+    dropped++
+    continue
+  }
+  if (name.includes('|')) throw new Error(`town name with a "|": ${name}`)
+  zips.set(zip, { lat, lon })
+  const key = `${state}|${name}`
+  if (!towns.has(key)) towns.set(key, { state, name, lat: [], lon: [] })
+  towns.get(key).lat.push(lat)
+  towns.get(key).lon.push(lon)
+}
+
+// ---------- shops: each one's ZIP centre ----------
+const src = readFileSync(LOCATIONS_TS, 'utf8')
+const block = src.slice(src.indexOf('export const LOCATIONS'), src.indexOf('\n]', src.indexOf('export const LOCATIONS')))
+const shops = [...block.matchAll(/id:\s*"([^"]+)"[\s\S]*?zip:\s*"(\d{5})"/g)].map((m) => ({ id: m[1], zip: m[2] }))
+if (!shops.length) throw new Error('found no shops in locations.ts')
+const shopCoords = {}
+for (const s of shops) {
+  const c = zips.get(s.zip)
+  if (!c) throw new Error(`no coordinates for ${s.id} (ZIP ${s.zip})`)
+  shopCoords[s.id] = [Number(c.lat.toFixed(4)), Number(c.lon.toFixed(4))]
+}
+
+// ---------- encode ----------
+const byPrefix = new Map()
+for (const [zip, c] of [...zips].sort()) {
+  const p = zip.slice(0, 3)
+  byPrefix.set(p, (byPrefix.get(p) ?? p) + zip.slice(3) + enc(c.lat, c.lon))
+}
+const zipText = [...byPrefix.values()].join('\n')
+
+const byState = new Map()
+for (const t of [...towns.values()].sort((a, b) => a.state.localeCompare(b.state) || a.name.localeCompare(b.name))) {
+  const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length
+  const row = t.name + enc(mean(t.lat), mean(t.lon))
+  byState.set(t.state, byState.has(t.state) ? `${byState.get(t.state)}|${row}` : `${t.state}${row}`)
+}
+const townText = [...byState.values()].join('\n')
+
+const out = `// GENERATED by scripts/build-places.mjs — do not edit by hand.
+// ${zips.size} ZIP codes and ${towns.size} towns from midwire/free_zipcode_data
+// (public domain). See the script for the format and how to regenerate.
+
+/** Each shop's position: the centre of its ZIP, as [latitude, longitude]. */
+export const SHOP_COORDS: Record<string, [number, number]> = ${JSON.stringify(shopCoords)}
+
+export const ZIPS = \`${zipText}\`
+
+export const TOWNS = \`${townText}\`
+`
+writeFileSync(OUT, out)
+console.log(
+  `wrote ${OUT}: ${zips.size} ZIPs, ${towns.size} towns, ${shops.length} shops, ` +
+    `${(out.length / 1024).toFixed(0)} KB (${dropped} rows without usable coordinates skipped)`,
+)
