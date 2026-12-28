@@ -34,10 +34,6 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="(home)" options={{ title: 'Home', tabBarIcon: icon('home', 'home-outline') }} />
       <Tabs.Screen name="menu" options={{ title: 'Menu', tabBarIcon: icon('fast-food', 'fast-food-outline') }} />
-      <Tabs.Screen
-        name="locations"
-        options={{ title: 'Locations', tabBarIcon: icon('location', 'location-outline') }}
-      />
       <Tabs.Screen name="order" options={{ title: 'Order', tabBarIcon: icon('bag-handle', 'bag-handle-outline') }} />
     </Tabs>
   )

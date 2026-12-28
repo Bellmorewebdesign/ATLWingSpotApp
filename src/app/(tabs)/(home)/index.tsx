@@ -55,20 +55,17 @@ export default function HomeScreen() {
           <View style={styles.actions}>
             <Button label="Order Now" icon="bag-handle" size="lg" onPress={() => router.navigate('/order')} />
             <Button
-              label="Find a Location"
-              icon="location-outline"
+              label="View Menu"
+              icon="fast-food-outline"
               variant="outline"
               size="lg"
-              onPress={() => router.navigate('/locations')}
+              onPress={() => router.navigate('/menu')}
             />
           </View>
 
           {location ? (
             <Pressable
-              // withAnchor puts the list underneath, so there is always a back button.
-              onPress={() =>
-                router.navigate({ pathname: '/locations/[id]', params: { id: location.id } }, { withAnchor: true })
-              }
+              onPress={() => router.navigate('/order')}
               style={({ pressed }) => [styles.mySpot, pressed && { opacity: 0.8 }]}
               accessibilityRole="button"
               accessibilityLabel={`My location: ${location.name}, ${location.street}`}
@@ -95,18 +92,6 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
               Menu Favorites
             </Text>
-            <Pressable
-              onPress={() => router.navigate('/menu')}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="View full menu"
-              style={styles.seeAll}
-            >
-              <Text style={styles.seeAllText} maxFontSizeMultiplier={1.3}>
-                View Menu
-              </Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.orangeDeep} />
-            </Pressable>
           </View>
 
           <View style={styles.grid}>
@@ -202,8 +187,6 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.ink,
   },
-  seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, paddingLeft: space.sm },
-  seeAllText: { fontFamily: fonts.bodyHeavy, fontSize: 15, color: colors.orangeDeep },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
   tile: { backgroundColor: colors.paper, borderRadius: radius.md, overflow: 'hidden' },
   tileImg: { width: '100%', aspectRatio: 1.25, backgroundColor: colors.paper },

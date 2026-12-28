@@ -36,12 +36,6 @@ export const HERO_IMAGE = {
   aspectRatio: 1200 / 736,
 }
 
-export const ORDER_BANNER = {
-  source: require('../../assets/images/food/wing-basket-group.webp') as StaticImage,
-  alt: 'Four ATL Wing Spot baskets stacked up, each in a different sauce',
-  aspectRatio: 1200 / 759,
-}
-
 export interface FeaturedDish {
   category: import('./menu').MenuCategoryId
   name: string

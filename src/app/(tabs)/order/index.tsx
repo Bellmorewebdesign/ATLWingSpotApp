@@ -1,16 +1,105 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Image } from 'expo-image'
-import { router } from 'expo-router'
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  ActivityIndicator,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+} from 'react-native'
 import { Button } from '../../../components/Button'
-import { HoursList } from '../../../components/HoursList'
-import { ORDER_BANNER } from '../../../data/brand'
-import { directionsUrl, openExternal, telUrl } from '../../../lib/links'
+import { LocationCard } from '../../../components/LocationCard'
+import { COMING_SOON, LOCATIONS, STATES, type Location } from '../../../data/locations'
+import {
+  findTowns,
+  findZip,
+  guessTowns,
+  isTownName,
+  milesLabel,
+  shopsNear,
+  warmUp,
+  type Place,
+} from '../../../lib/nearest'
+import { searchLocations } from '../../../lib/search'
 import { useSelectedLocation } from '../../../lib/selectedLocation'
-import { colors, fonts, radius, space } from '../../../theme'
+import { colors, fonts, radius, space, TOUCH } from '../../../theme'
+
+const CLOSEST = 3
+const FAR = 50
 
 export default function OrderScreen() {
-  const { location: loc, ready } = useSelectedLocation()
+  const { location: mine, ready, select } = useSelectedLocation()
+  const scroll = useRef<ScrollViewInstance>(null)
+  const [query, setQuery] = useState('')
+  const [picked, setPicked] = useState<Place | null>(null)
+  const [showAll, setShowAll] = useState(false)
+  // Cards the guest opened or closed; anything else follows the default.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({})
+
+  // Read the ZIP table shortly after the page appears, so typing stays smooth.
+  useEffect(() => {
+    const t = setTimeout(warmUp, 400)
+    return () => clearTimeout(t)
+  }, [])
+
+  const text = query.trim()
+  const zip = text.match(/\b\d{5}\b/)?.[0]
+  const place = useMemo(() => picked ?? (zip ? findZip(zip) : null), [picked, zip])
+  const near = useMemo(() => (place ? shopsNear(place) : []), [place])
+
+  // The closest few, leaving out shops hours away unless nothing is nearer.
+  const shown = showAll ? near : near.filter((n, i) => i === 0 || n.miles <= FAR).slice(0, CLOSEST)
+
+  const typing = !!text && !place
+  const isNumber = /^\d+$/.test(text)
+  const matches = useMemo(() => (typing && !isNumber ? searchLocations(LOCATIONS, text) : []), [typing, isNumber, text])
+  // When shops match by name or area ("Long Island"), towns far from any shop are just noise.
+  const towns = useMemo(
+    () => (typing && !isNumber ? findTowns(text, matches.length ? FAR : undefined) : []),
+    [typing, isNumber, text, matches],
+  )
+  const guesses = useMemo(
+    () => (typing && !isNumber && !towns.length && !matches.length ? guessTowns(text) : []),
+    [typing, isNumber, text, towns, matches],
+  )
+  const options = towns.length ? towns : guesses
+
+  const change = (next: string) => {
+    setQuery(next)
+    setPicked(null)
+    setShowAll(false)
+    setToggled({})
+  }
+  const pick = (p: Place) => {
+    change(p.label)
+    setPicked(p)
+    Keyboard.dismiss()
+  }
+
+  const card = (l: Location, openByDefault: boolean, distance?: string) => {
+    const open = toggled[l.id] ?? openByDefault
+    return (
+      <LocationCard
+        key={l.id}
+        location={l}
+        mine={l.id === mine?.id}
+        open={open}
+        distance={distance}
+        onToggle={() => setToggled((t) => ({ ...t, [l.id]: !open }))}
+        onSave={() => {
+          if (l.id === mine?.id) return
+          select(l.id)
+          setToggled((t) => ({ ...t, [l.id]: true }))
+          // Without a search, the saved shop moves to the top of the page.
+          if (!text) scroll.current?.scrollTo({ y: 0, animated: true })
+        }}
+      />
+    )
+  }
 
   if (!ready) {
     return (
@@ -20,159 +109,191 @@ export default function OrderScreen() {
     )
   }
 
-  const chooseLocation = () => router.push('/order/choose')
-  const tel = loc ? telUrl(loc.phone) : null
-
-  if (!loc) {
-    return (
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-        <Image
-          source={ORDER_BANNER.source}
-          style={styles.bannerLarge}
-          contentFit="contain"
-          accessibilityLabel={ORDER_BANNER.alt}
-          accessible
-        />
-        <View style={styles.block}>
-          <Text style={styles.h1} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
-            Choose a Location
-          </Text>
-          <Text style={styles.body} maxFontSizeMultiplier={1.4}>
-            Select the ATL Wing Spot you want to order from. Your choice is saved for next time.
-          </Text>
-          <Button label="Choose a Location" icon="location-outline" size="lg" onPress={chooseLocation} />
-        </View>
-      </ScrollView>
-    )
-  }
-
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Image
-        source={ORDER_BANNER.source}
-        style={styles.banner}
-        contentFit="contain"
-        accessibilityLabel={ORDER_BANNER.alt}
-        accessible
-      />
+    <ScrollView
+      ref={scroll}
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
+    >
+      <View style={styles.search}>
+        <Ionicons name="search" size={20} color={colors.inkMute} />
+        <TextInput
+          value={query}
+          onChangeText={change}
+          onSubmitEditing={() => {
+            // Shops that match an area beat a town that merely starts the same way.
+            const best = options[0]
+            if (best && (!matches.length || isTownName(best, text))) pick(best)
+          }}
+          placeholder="Enter your town or ZIP code"
+          placeholderTextColor={colors.inkMute}
+          style={styles.input}
+          maxFontSizeMultiplier={1.3}
+          autoCorrect={false}
+          autoCapitalize="words"
+          returnKeyType="search"
+          clearButtonMode="never"
+          accessibilityLabel="Enter your town or ZIP code"
+        />
+        {query ? (
+          <Pressable
+            onPress={() => change('')}
+            hitSlop={4}
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
+            style={styles.clear}
+          >
+            <Ionicons name="close-circle" size={22} color={colors.inkMute} />
+          </Pressable>
+        ) : null}
+      </View>
 
-      <View style={styles.block}>
-        <View
-          style={styles.storeCard}
-          accessible
-          accessibilityLabel={`Ordering from ATL Wing Spot ${loc.name}, ${loc.street}, ${loc.city}, ${loc.state}`}
-        >
-          <View style={styles.storeTop}>
-            <Text style={styles.label} maxFontSizeMultiplier={1.2}>
-              Ordering from
-            </Text>
+      {options.length ? (
+        <View style={styles.options}>
+          {guesses.length ? <Text style={styles.optionsHint}>Did you mean</Text> : null}
+          {options.map((p, i) => (
             <Pressable
-              onPress={chooseLocation}
-              hitSlop={10}
-              style={({ pressed }) => [styles.change, pressed && { opacity: 0.6 }]}
+              key={p.label}
+              onPress={() => pick(p)}
               accessibilityRole="button"
-              accessibilityLabel="Change location"
+              accessibilityHint="Shows the closest locations"
+              style={({ pressed }) => [styles.option, i > 0 && styles.optionLine, pressed && { opacity: 0.6 }]}
             >
-              <Text style={styles.changeText} maxFontSizeMultiplier={1.3}>
-                Change
+              <Ionicons name="location-outline" size={20} color={colors.cyanDeep} />
+              <Text style={styles.optionText} maxFontSizeMultiplier={1.3}>
+                {p.label}
               </Text>
             </Pressable>
-          </View>
-          <Text style={styles.storeName} maxFontSizeMultiplier={1.2}>
-            {loc.name}
-          </Text>
-          <Text style={styles.storeAddr} maxFontSizeMultiplier={1.4}>
-            {loc.street}, {loc.city}, {loc.state} {loc.zip}
-          </Text>
-          <View style={styles.storeHours}>
-            <HoursList hours={loc.hours} />
-          </View>
+          ))}
         </View>
+      ) : null}
 
-        {loc.order ? (
-          <>
-            <Button
-              label="Order Now"
-              icon="bag-handle"
-              size="lg"
-              onPress={() => openExternal(loc.order!.url, 'Snackpass')}
-              accessibilityHint={`Opens the ${loc.name} menu on Snackpass in your browser`}
-            />
-            {loc.order.scope === 'brand' ? (
-              <View style={styles.note}>
-                <Ionicons name="information-circle-outline" size={20} color={colors.cyanInk} />
-                <Text style={styles.noteText} maxFontSizeMultiplier={1.4}>
-                  When Snackpass opens, select <Text style={styles.noteStrong}>{loc.name}</Text> ({loc.street})
-                  before you order.
-                </Text>
-              </View>
-            ) : null}
-          </>
-        ) : (
-          <View style={styles.unavailable}>
-            <Text style={styles.unavailableTitle} maxFontSizeMultiplier={1.3}>
-              Online ordering unavailable
+      {place ? (
+        <>
+          <Heading>{`Closest to ${place.label}`}</Heading>
+          {near.length && near[0].miles > FAR ? (
+            <Text style={styles.note} maxFontSizeMultiplier={1.4}>
+              There is no ATL Wing Spot within {FAR} miles of you.
             </Text>
-            <Text style={styles.unavailableBody} maxFontSizeMultiplier={1.4}>
-              This location does not have online ordering yet.{tel ? ' Please call to place an order.' : ''}
-            </Text>
-          </View>
-        )}
-
-        <View style={styles.row}>
-          <Button
-            label="Directions"
-            icon="navigate-outline"
-            variant="quiet"
-            style={styles.half}
-            onPress={() => openExternal(directionsUrl(loc), 'Maps')}
-          />
-          {tel ? (
+          ) : null}
+          <View style={styles.cards}>{shown.map((n, i) => card(n.location, i === 0, milesLabel(n.miles, place)))}</View>
+          {!showAll ? (
             <Button
-              label="Call"
-              icon="call-outline"
-              variant="quiet"
-              style={styles.half}
-              onPress={() => openExternal(tel, 'Phone')}
-              accessibilityHint={`Calls ${loc.phone}`}
+              label="Show All Locations"
+              variant="outline"
+              style={styles.showAll}
+              onPress={() => setShowAll(true)}
             />
           ) : null}
-        </View>
-      </View>
+        </>
+      ) : typing ? (
+        matches.length ? (
+          <>
+            <Heading>Locations</Heading>
+            <View style={styles.cards}>{matches.map((l) => card(l, matches.length === 1))}</View>
+          </>
+        ) : !options.length ? (
+          <Text style={[styles.note, styles.noteTop]} accessibilityLiveRegion="polite" maxFontSizeMultiplier={1.4}>
+            {isNumber && text.length < 5
+              ? 'Enter all 5 digits of your ZIP code.'
+              : isNumber
+                ? `We couldn't find ZIP code ${text}. Check the number or try your town.`
+                : `We couldn't find "${text}". Check the spelling or try your ZIP code.`}
+          </Text>
+        ) : null
+      ) : (
+        <>
+          {mine ? <View style={[styles.cards, styles.mine]}>{card(mine, true)}</View> : null}
+          {STATES.map((s) => {
+            const shops = LOCATIONS.filter((l) => l.state === s.id && l.id !== mine?.id)
+            return shops.length ? (
+              <View key={s.id}>
+                <Heading>{s.label}</Heading>
+                <View style={styles.cards}>{shops.map((l) => card(l, false))}</View>
+              </View>
+            ) : null
+          })}
+          {COMING_SOON.length ? (
+            <>
+              <Heading>Coming soon</Heading>
+              <View style={styles.soonList}>
+                {COMING_SOON.map((c) => (
+                  <View key={c.city + c.state} style={styles.soonChip}>
+                    <Text style={styles.soonText} maxFontSizeMultiplier={1.4}>
+                      {c.city}, {c.state}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </>
+          ) : null}
+        </>
+      )}
     </ScrollView>
+  )
+}
+
+function Heading({ children }: { children: string }) {
+  return (
+    <Text style={styles.heading} accessibilityRole="header" maxFontSizeMultiplier={1.3}>
+      {children}
+    </Text>
   )
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   center: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: space.xxxl },
-  // The photo has a transparent background, so it sits straight on the cream.
-  banner: { width: '100%', height: 150, marginTop: space.sm },
-  bannerLarge: { width: '100%', height: 220, marginTop: space.sm },
-  block: { paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.lg },
-  h1: { fontFamily: fonts.display, fontSize: 34, lineHeight: 42, textTransform: 'uppercase', color: colors.ink },
-  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.inkSoft, marginTop: -space.sm },
-  storeCard: {
+  content: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xxxl },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: TOUCH + 6,
     backgroundColor: colors.paper,
-    borderRadius: radius.lg,
-    padding: space.lg,
+    borderRadius: radius.pill,
+    paddingLeft: space.lg,
+    paddingRight: space.sm,
     borderWidth: 2,
-    borderColor: colors.cyan,
+    borderColor: colors.ink,
   },
-  storeTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  label: { fontFamily: fonts.bodyHeavy, fontSize: 11, lineHeight: 14, letterSpacing: 1, textTransform: 'uppercase', color: colors.cyanInk },
-  change: { minHeight: 32, justifyContent: 'center', paddingLeft: space.md },
-  changeText: { fontFamily: fonts.bodyHeavy, fontSize: 15, color: colors.orangeDeep },
-  storeName: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, textTransform: 'uppercase', color: colors.ink },
-  storeAddr: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
-  storeHours: { marginTop: space.md, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  note: { flexDirection: 'row', gap: space.sm, backgroundColor: colors.cyanTint, borderRadius: radius.md, padding: space.md },
-  noteText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink },
-  noteStrong: { fontFamily: fonts.bodyHeavy },
-  unavailable: { backgroundColor: colors.creamDeep, borderRadius: radius.md, padding: space.lg, gap: 4 },
-  unavailableTitle: { fontFamily: fonts.bodyHeavy, fontSize: 16, color: colors.ink },
-  unavailableBody: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
-  row: { flexDirection: 'row', gap: space.md },
-  half: { flex: 1 },
+  input: { flex: 1, minWidth: 0, fontFamily: fonts.bodySemi, fontSize: 17, color: colors.ink, paddingVertical: 12 },
+  clear: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
+  options: { backgroundColor: colors.paper, borderRadius: radius.lg, paddingHorizontal: space.lg, marginTop: space.sm },
+  optionsHint: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.inkMute,
+    paddingTop: space.md,
+  },
+  option: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TOUCH },
+  optionLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  optionText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: colors.ink },
+  heading: {
+    fontFamily: fonts.display,
+    fontSize: 24,
+    lineHeight: 31,
+    textTransform: 'uppercase',
+    color: colors.ink,
+    marginTop: space.xxl,
+    marginBottom: space.md,
+  },
+  cards: { gap: space.md },
+  mine: { marginTop: space.lg },
+  note: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: colors.inkSoft, marginBottom: space.md },
+  noteTop: { marginTop: space.lg, paddingHorizontal: space.sm },
+  showAll: { marginTop: space.lg },
+  soonList: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  soonChip: {
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.creamDeep,
+    paddingHorizontal: space.md,
+    paddingVertical: 6,
+  },
+  soonText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.inkSoft },
 })

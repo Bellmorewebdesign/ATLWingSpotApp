@@ -27,12 +27,17 @@ const SECTIONS: Section[] = MENU_CATEGORIES.map((c) => ({
   data: MENU_ITEMS.filter((i) => i.category === c.id),
 })).filter((s) => s.data.length)
 
+const ORDER = new Map(SECTIONS.flatMap((s) => s.data).map((item, i) => [item.id, i]))
+const PHOTO_MARGIN = 4
+
 export default function MenuScreen() {
   const params = useLocalSearchParams<{ category?: string; at?: string }>()
   const listRef = useRef<SectionList<MenuItem, Section>>(null)
   const chipsRef = useRef<ScrollViewInstance>(null)
   const chipX = useRef<Record<string, number>>({})
   const [active, setActive] = useState<MenuCategoryId>(SECTIONS[0].id)
+  // Range of rows whose photos are loaded; all 43 at once is a lot of memory.
+  const [near, setNear] = useState<[number, number]>([0, PHOTO_MARGIN])
   // After a jump the chosen chip stays lit until the guest drags the list. Short
   // sections near the end can't reach the top, so scroll position alone would
   // light the wrong chip.
@@ -62,13 +67,18 @@ export default function MenuScreen() {
   }, [active])
 
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+    // Load photos for the rows on screen and a few either side.
+    const rows = viewableItems.flatMap((v) =>
+      v.item && 'image' in v.item ? [ORDER.get((v.item as MenuItem).id)!] : [],
+    )
+    if (rows.length) setNear([Math.min(...rows) - PHOTO_MARGIN, Math.max(...rows) + PHOTO_MARGIN])
     if (jumping.current) return
     const first = viewableItems.find((v) => v.section)
     const id = (first?.section as Section | undefined)?.id
     if (id) setActive(id)
   }).current
 
-  const viewabilityConfig = useMemo(() => ({ itemVisiblePercentThreshold: 50 }), [])
+  const viewabilityConfig = useMemo(() => ({ itemVisiblePercentThreshold: 40, minimumViewTime: 60 }), [])
 
   return (
     <View style={styles.screen}>
@@ -117,8 +127,12 @@ export default function MenuScreen() {
             {section.title}
           </Text>
         )}
-        renderItem={({ item }) => <MenuItemRow item={item} />}
-        ItemSeparatorComponent={() => <View style={{ height: space.md }} />}
+        extraData={near}
+        renderItem={({ item }) => {
+          const i = ORDER.get(item.id)!
+          return <MenuItemRow item={item} showPhoto={i >= near[0] && i <= near[1]} />
+        }}
+        ItemSeparatorComponent={() => <View style={{ height: space.lg }} />}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         onScrollToIndexFailed={() => {}}
@@ -134,7 +148,11 @@ export default function MenuScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  chipsBar: { backgroundColor: colors.cream, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  chipsBar: {
+    backgroundColor: colors.cream,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+  },
   chips: { paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.sm },
   chip: {
     minHeight: 44,
