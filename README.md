@@ -117,7 +117,7 @@ Everything is copied from the website repository `Bellmorewebdesign/ATLwingSpot`
 | `src/theme/index.ts` | `app/src/styles/tokens.css` (brand cyan `#29c1db`, orange `#f47c20`, cream) |
 | `assets/images/brand/logo.png` | `app/public/assets/brand/atl-wing-spot-logo.png` |
 | `assets/images/menu/*`, `assets/images/food/*` | `app/public/assets/menu/*`, `app/public/assets/food/*`, resized to WebP for the phone |
-| `assets/icon.png` | `app/public/assets/brand/atl-favicon.png` (scaled up from 512 px) |
+| `assets/icon.png`, `adaptive-icon.png`, `favicon.png`, `splash-icon.png` | The official logo, `app/public/assets/brand/atl-wing-spot-logo.png`, centered; icon background is white |
 | Fonts | Anton + Manrope (the website's fonts), from the `@expo-google-fonts` packages |
 
 ## Updating content

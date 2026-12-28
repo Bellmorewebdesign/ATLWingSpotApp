@@ -15,8 +15,8 @@
     "android": {
       "package": "com.atlwingspot.app",
       "adaptiveIcon": {
-        "backgroundColor": "#29c1db",
-        "foregroundImage": "./assets/icon.png"
+        "backgroundColor": "#ffffff",
+        "foregroundImage": "./assets/adaptive-icon.png"
       }
     },
     "web": {
