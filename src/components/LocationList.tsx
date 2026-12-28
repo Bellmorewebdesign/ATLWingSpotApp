@@ -49,6 +49,7 @@ export function LocationList({ onPressLocation, selectedId, mode = 'open', heade
               placeholder="City, state or ZIP"
               placeholderTextColor={colors.inkMute}
               style={styles.input}
+              maxFontSizeMultiplier={1.4}
               autoCorrect={false}
               autoCapitalize="none"
               returnKeyType="search"
@@ -68,26 +69,38 @@ export function LocationList({ onPressLocation, selectedId, mode = 'open', heade
             ) : null}
           </View>
           <Text style={styles.count} accessibilityLiveRegion="polite">
-            {query ? `${shopCount} found` : shopCount}
+            {shopCount}
           </Text>
         </View>
       }
-      renderSectionHeader={({ section }) => <Text style={styles.sectionTitle}>{section.title}</Text>}
+      renderSectionHeader={({ section }) => (
+        <Text style={styles.sectionTitle} accessibilityRole="header" maxFontSizeMultiplier={1.3}>
+          {section.title}
+        </Text>
+      )}
       renderItem={({ item }) => (
         <LocationRow location={item} mode={mode} selected={item.id === selectedId} onPress={() => onPressLocation(item)} />
       )}
       ItemSeparatorComponent={() => <View style={{ height: space.md }} />}
       ListEmptyComponent={
         <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>No locations match “{query.trim()}”</Text>
-          <Text style={styles.emptyBody}>Try a city, a state like “NJ” or “Texas”, or a ZIP code.</Text>
+          <Text style={styles.emptyTitle}>No locations found</Text>
+          <Text style={styles.emptyBody}>Try another city, state or ZIP code.</Text>
         </View>
       }
       ListFooterComponent={
         showComingSoon && !query && COMING_SOON.length ? (
           <View style={styles.soon}>
             <Text style={styles.sectionTitle}>Coming soon</Text>
-            <Text style={styles.soonBody}>{COMING_SOON.map((c) => `${c.city}, ${c.state}`).join('  ·  ')}</Text>
+            <View style={styles.soonList}>
+              {COMING_SOON.map((c) => (
+                <View key={c.city + c.state} style={styles.soonChip}>
+                  <Text style={styles.soonText} maxFontSizeMultiplier={1.4}>
+                    {c.city}, {c.state}
+                  </Text>
+                </View>
+              ))}
+            </View>
           </View>
         ) : undefined
       }
@@ -110,12 +123,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.line,
   },
-  input: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 17, color: colors.ink, paddingVertical: 12 },
+  input: { flex: 1, minWidth: 0, fontFamily: fonts.bodySemi, fontSize: 17, color: colors.ink, paddingVertical: 12 },
   clear: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  count: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.inkMute, paddingHorizontal: space.xs },
+  count: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.inkMute, paddingHorizontal: space.sm },
   sectionTitle: {
     fontFamily: fonts.display,
     fontSize: 22,
+    lineHeight: 28,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
     color: colors.ink,
@@ -126,5 +140,13 @@ const styles = StyleSheet.create({
   emptyTitle: { fontFamily: fonts.bodyHeavy, fontSize: 17, color: colors.ink, textAlign: 'center' },
   emptyBody: { fontFamily: fonts.body, fontSize: 15, color: colors.inkMute, textAlign: 'center', lineHeight: 21 },
   soon: { marginTop: space.md },
-  soonBody: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 24, color: colors.inkSoft },
+  soonList: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  soonChip: {
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.creamDeep,
+    paddingHorizontal: space.md,
+    paddingVertical: 6,
+  },
+  soonText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.inkSoft },
 })

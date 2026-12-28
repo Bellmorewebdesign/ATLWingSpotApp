@@ -7,7 +7,7 @@ export default function OrderStack() {
   return (
     <Stack screenOptions={stackScreenOptions}>
       <Stack.Screen name="index" options={{ title: 'Order' }} />
-      <Stack.Screen name="choose" options={{ title: 'Choose a location', presentation: 'modal' }} />
+      <Stack.Screen name="choose" options={{ title: 'Choose a Location', presentation: 'modal' }} />
     </Stack>
   )
 }

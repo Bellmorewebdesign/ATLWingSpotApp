@@ -45,7 +45,7 @@ export default function MenuScreen() {
     setTimeout(() => (jumping.current = false), 600)
   }, [])
 
-  // Home's dish cards link here with ?category=…
+  // Home's dish tiles link here with ?category=<id>
   useEffect(() => {
     const id = params.category as MenuCategoryId | undefined
     if (id && SECTIONS.some((s) => s.id === id)) {
@@ -91,7 +91,9 @@ export default function MenuScreen() {
                 accessibilityLabel={s.title}
                 style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && { opacity: 0.8 }]}
               >
-                <Text style={[styles.chipText, on && styles.chipTextOn]}>{s.title}</Text>
+                <Text style={[styles.chipText, on && styles.chipTextOn]} maxFontSizeMultiplier={1.2}>
+                  {s.title}
+                </Text>
               </Pressable>
             )
           })}
@@ -104,9 +106,13 @@ export default function MenuScreen() {
         keyExtractor={(i) => i.id}
         stickySectionHeadersEnabled={false}
         contentContainerStyle={styles.content}
-        ListHeaderComponent={<Text style={styles.note}>{PRICE_NOTE} You'll see prices when you order.</Text>}
+        ListHeaderComponent={
+          <Text style={styles.note} maxFontSizeMultiplier={1.4}>
+            {PRICE_NOTE} See prices when you order.
+          </Text>
+        }
         renderSectionHeader={({ section }) => (
-          <Text style={styles.sectionTitle} accessibilityRole="header">
+          <Text style={styles.sectionTitle} accessibilityRole="header" maxFontSizeMultiplier={1.3}>
             {section.title}
           </Text>
         )}
@@ -142,6 +148,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: fonts.display,
     fontSize: 26,
+    lineHeight: 32,
     textTransform: 'uppercase',
     color: colors.ink,
     marginTop: space.xxl,

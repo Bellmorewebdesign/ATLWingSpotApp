@@ -18,8 +18,12 @@ function MenuItemRowBase({ item }: { item: MenuItem }) {
         </View>
       )}
       <View style={styles.text}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.desc}>{item.description}</Text>
+        <Text style={styles.name} maxFontSizeMultiplier={1.4}>
+          {item.name}
+        </Text>
+        <Text style={styles.desc} maxFontSizeMultiplier={1.4}>
+          {item.description}
+        </Text>
       </View>
     </View>
   )
@@ -27,7 +31,7 @@ function MenuItemRowBase({ item }: { item: MenuItem }) {
 
 export const MenuItemRow = memo(MenuItemRowBase)
 
-const IMG = 104
+const IMG = 96
 
 const styles = StyleSheet.create({
   row: {

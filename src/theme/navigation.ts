@@ -8,7 +8,7 @@ export const stackScreenOptions: NativeStackNavigationOptions = {
   headerTransparent: false,
   headerShadowVisible: false,
   headerTintColor: colors.ink,
-  headerTitleStyle: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
+  headerTitleStyle: { fontFamily: fonts.display, fontSize: 21, color: colors.ink },
   headerBackButtonDisplayMode: 'minimal',
   contentStyle: { backgroundColor: colors.cream },
 }

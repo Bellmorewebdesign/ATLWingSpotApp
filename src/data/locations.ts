@@ -6,15 +6,11 @@
 // page as of November 2026; phones and hours come from public listings checked
 // with the client in November 2026.
 //
-// Ordering links: the website has NO shop-specific Snackpass links. Its
-// locations.js reserves an optional `orderUrl` per shop, but none is filled
-// in, so every shop's Order Now on the website opens the one brand Snackpass
-// page (ORDER_URL in app/src/data/site.js), where the guest picks the shop.
-// That is the exact, verified link this app uses for each shop below, marked
-// scope: 'brand' so the Order screen can tell the guest to pick the shop on
-// Snackpass. When ATL supplies a shop's own Snackpass link, set
-//   order: { url: 'https://…', scope: 'shop' }
-// for that shop. Set order: null to show ordering as unavailable for a shop.
+// Ordering links: each shop's own Snackpass link, supplied by ATL Wing Spot
+// in December 2026 (scope: 'shop'). Nutley has no shop link yet, so it uses
+// ATL's main Snackpass page (scope: 'brand'), where the guest selects Nutley.
+// When Nutley's link arrives, set it the same way as the others. Set
+// order: null to show ordering as unavailable for a shop.
 //
 // phone: null hides the Call button. hours: null shows "Hours not listed".
 
@@ -65,7 +61,7 @@ export const LOCATIONS: Location[] = [
     area: "Long Island, Nassau",
     phone: "(516) 833-9464",
     hours: "Daily 11am–1am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/6843598187f23fd2f5232f19', scope: 'shop' },
   },
   {
     id: "lynbrook",
@@ -77,7 +73,7 @@ export const LOCATIONS: Location[] = [
     area: "Long Island, Nassau",
     phone: "(516) 218-2245",
     hours: "Sun–Thu 10:30am–midnight · Fri–Sat 10:30am–1am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/684349f21e7dc4f57051eb6f', scope: 'shop' },
   },
   {
     id: "copiague",
@@ -89,7 +85,7 @@ export const LOCATIONS: Location[] = [
     area: "Long Island, Suffolk",
     phone: "(631) 531-5538",
     hours: "Daily 11am–10pm",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/68d1cc7df4caca261694e725', scope: 'shop' },
   },
   {
     id: "garden-city-park",
@@ -101,7 +97,7 @@ export const LOCATIONS: Location[] = [
     area: "Long Island, Nassau",
     phone: "(516) 916-4199",
     hours: "Sun–Thu 10:30am–midnight · Fri–Sat 10:30am–1am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/69bda30cee79edac59ab6a42', scope: 'shop' },
   },
   {
     id: "babylon",
@@ -113,7 +109,7 @@ export const LOCATIONS: Location[] = [
     area: "Long Island, Suffolk, Babylon Village",
     phone: "(631) 314-4161",
     hours: "Daily 10am–4am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/68cd9910406b31cda99850be', scope: 'shop' },
   },
   {
     id: "north-babylon",
@@ -125,7 +121,7 @@ export const LOCATIONS: Location[] = [
     area: "Long Island, Suffolk",
     phone: "(631) 940-8916",
     hours: "Daily 11am–midnight",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/69efc48e1517da3e3ef89d78', scope: 'shop' },
   },
   {
     id: "jamaica",
@@ -137,7 +133,7 @@ export const LOCATIONS: Location[] = [
     area: "Queens, Richmond Hill",
     phone: "(718) 674-6034",
     hours: "Sun–Thu 11am–midnight · Fri–Sat 11am–2am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/68cb68637ac7e4c77fb1ffcd', scope: 'shop' },
   },
   {
     id: "manhattan",
@@ -149,7 +145,7 @@ export const LOCATIONS: Location[] = [
     area: "Manhattan, East Harlem, NYC",
     phone: "(646) 454-9162",
     hours: "Daily 11am–4am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/69e62abbb63074a62b679e19', scope: 'shop' },
   },
   {
     id: "brooklyn",
@@ -161,7 +157,7 @@ export const LOCATIONS: Location[] = [
     area: "Bay Ridge, NYC",
     phone: "(718) 887-2060",
     hours: "Daily 11am–1am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/6a4dad34c1c2c7a19cf3e87a', scope: 'shop' },
   },
   {
     id: "jersey-city",
@@ -173,7 +169,7 @@ export const LOCATIONS: Location[] = [
     area: "Hudson County",
     phone: "(201) 356-9139",
     hours: null,
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/69e2d73adb72c20571b1b1ab', scope: 'shop' },
   },
   {
     id: "linden",
@@ -185,7 +181,7 @@ export const LOCATIONS: Location[] = [
     area: "Union County",
     phone: "(609) 689-5201",
     hours: "Daily 11am–midnight",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/6a925d0127e0d5e97babdf05', scope: 'shop' },
   },
   {
     id: "south-orange",
@@ -197,7 +193,7 @@ export const LOCATIONS: Location[] = [
     area: "Essex County, South Orange Avenue",
     phone: "(973) 275-1234",
     hours: "Daily 11am–1am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/69e81a70fd682649f2b73902', scope: 'shop' },
   },
   {
     id: "nutley",
@@ -221,7 +217,7 @@ export const LOCATIONS: Location[] = [
     area: "Oakland, Allegheny County",
     phone: "(412) 282-8268",
     hours: "Daily 11am–3am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/6a7e05e8c50b6dbc8dbd1f7c', scope: 'shop' },
   },
   {
     id: "frisco",
@@ -233,7 +229,7 @@ export const LOCATIONS: Location[] = [
     area: "Dallas, DFW, Collin County",
     phone: "(214) 308-9704",
     hours: "Sun–Thu 10:30am–11pm · Fri–Sat 10:30am–2am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/6a544daa94a77ec79115439f', scope: 'shop' },
   },
   {
     id: "redlands",
@@ -245,7 +241,7 @@ export const LOCATIONS: Location[] = [
     area: "Inland Empire, San Bernardino County",
     phone: "(909) 321-4746",
     hours: "Sun–Thu 11am–midnight · Fri–Sat 11am–1am",
-    order: BRAND_ORDER,
+    order: { url: 'https://snk.co/pos/68ced5a0a8de5812e4e53f26', scope: 'shop' },
   },
 ]
 

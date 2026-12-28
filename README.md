@@ -10,7 +10,7 @@ Four tabs:
 | **Home** | Logo, brand facts, food photo, **Order Now** and **Find a Location**, your saved location, a dish carousel that links into the menu. |
 | **Menu** | All 45 dishes in 12 categories, with category chips that jump to each section. |
 | **Locations** | Search by city, state (code or name) or ZIP. Shops are grouped by state. Each shop has a detail screen with **Directions** (Apple Maps on iOS) and a **Call** button, shown only when the shop has a phone number. |
-| **Order** | Choose a location (saved on the phone), see it clearly, then **Order on Snackpass** opens the shop's Snackpass link in the system browser (Safari). If a shop has no verified link, ordering shows as unavailable. |
+| **Order** | Choose a location (saved on the phone), see it clearly, then **Order Now** opens that location's Snackpass link in the system browser (Safari). If a location has no link, ordering shows as unavailable. |
 
 Not included: login, accounts, checkout, payments, loyalty, push notifications, backend.
 
@@ -122,10 +122,11 @@ Everything is copied from the website repository `Bellmorewebdesign/ATLwingSpot`
 
 ## Updating content
 
-- **Ordering links.** The website has one Snackpass link,
-  `https://order.snackpass.co/atlwingspot`, and every shop uses it. On that page the guest
-  picks their shop, so the Order screen tells them which shop to pick. When ATL provides a
-  shop's own Snackpass link, set that shop's `order` in `src/data/locations.ts` to
-  `{ url: '…', scope: 'shop' }`. Set `order: null` to show ordering as unavailable.
-- **Phones and hours.** Set `phone: null` to hide the Call button. Set `hours: null` to show "Hours not listed".
+- **Ordering links.** Each location has its own Snackpass link (supplied by ATL Wing Spot,
+  December 2026) in `src/data/locations.ts`, as `order: { url: '…', scope: 'shop' }`.
+  Nutley does not have one yet, so it uses ATL's main Snackpass page
+  (`scope: 'brand'`) and the Order screen asks the customer to select Nutley there.
+  When Nutley's link arrives, set it like the others. Set `order: null` to show
+  ordering as unavailable.
+- **Phones and hours.** Set `phone: null` to hide the Call button. Set `hours: null` to show "Hours not listed". Hours keep the website's format (`'Sun–Thu 10:30am–midnight · Fri–Sat 10:30am–1am'`); the app shows them as rows such as "Sun - Thu   10:30 AM - 12 AM".
 - **Menu.** Edit `src/data/menu.ts`. There is no price field: the website doesn't publish prices.

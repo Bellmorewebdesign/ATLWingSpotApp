@@ -47,11 +47,19 @@ export function Button({ label, onPress, variant = 'primary', icon, hint, disabl
     >
       <View style={styles.row}>
         {icon ? <Ionicons name={icon} size={size === 'lg' ? 22 : 20} color={look.fg} /> : null}
-        <Text style={[styles.label, size === 'lg' && styles.labelLg, { color: look.fg }]} numberOfLines={1}>
+        <Text
+          style={[styles.label, size === 'lg' && styles.labelLg, { color: look.fg }]}
+          numberOfLines={2}
+          maxFontSizeMultiplier={1.3}
+        >
           {label}
         </Text>
       </View>
-      {hint ? <Text style={[styles.hint, { color: look.fg }]}>{hint}</Text> : null}
+      {hint ? (
+        <Text style={[styles.hint, { color: look.fg }]} maxFontSizeMultiplier={1.3}>
+          {hint}
+        </Text>
+      ) : null}
     </Pressable>
   )
 }
@@ -67,10 +75,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   lg: { minHeight: 58, paddingVertical: 14 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { fontFamily: fonts.bodyHeavy, fontSize: 16, letterSpacing: 0.2 },
-  labelLg: { fontSize: 18 },
-  hint: { fontFamily: fonts.bodySemi, fontSize: 12, marginTop: 2, opacity: 0.8 },
-  pressed: { transform: [{ scale: 0.98 }], opacity: 0.88 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  label: { fontFamily: fonts.bodyHeavy, fontSize: 16, lineHeight: 21, letterSpacing: 0.2, textAlign: 'center', flexShrink: 1 },
+  labelLg: { fontSize: 18, lineHeight: 23 },
+  hint: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, marginTop: 1, opacity: 0.75 },
+  pressed: { opacity: 0.8 },
   disabled: { opacity: 0.45 },
 })

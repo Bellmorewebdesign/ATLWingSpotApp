@@ -151,7 +151,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "chicken-n-waffles",
     category: 'waffles',
-    name: "Chicken N’ Waffles",
+    name: "Chicken N' Waffles",
     description:
       "Three crispy chicken tenders served over a warm waffle topped with powdered sugar. Syrup on the side.",
     image: require('../../assets/images/menu/chicken-n-waffles.webp'),
@@ -159,7 +159,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "oreo-chicken-n-waffles",
     category: 'waffles',
-    name: "Oreo Chicken N’ Waffles",
+    name: "Oreo Chicken N' Waffles",
     description:
       "Three hand-breaded chicken tenders served with a crispy Oreo waffle topped with powdered sugar and chocolate syrup. Syrup on the side.",
     image: require('../../assets/images/menu/client-oreo-chicken-n-waffles.webp'),
@@ -167,7 +167,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "fruity-pebbles-chicken-n-waffles",
     category: 'waffles',
-    name: "Fruity Pebbles Chicken N’ Waffles",
+    name: "Fruity Pebbles Chicken N' Waffles",
     description:
       "Three hand-breaded chicken tenders served with a crispy Fruity Pebbles waffle topped with powdered sugar and strawberry syrup. Syrup on the side.",
     image: require('../../assets/images/menu/client-fruity-pebbles-chicken-n-waffles.webp'),
@@ -175,7 +175,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "cinnamon-toast-crunch-chicken-n-waffles",
     category: 'waffles',
-    name: "Cinnamon Toast Crunch Chicken N’ Waffles",
+    name: "Cinnamon Toast Crunch Chicken N' Waffles",
     description:
       "Three hand-breaded chicken tenders served with a crispy Cinnamon Toast Crunch waffle topped with powdered sugar and caramel syrup. Syrup on the side.",
     image: require('../../assets/images/menu/cinnamon-toast-crunch-chicken-n-waffles.webp'),
@@ -193,7 +193,7 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'waffles',
     name: "Oreo Waffle",
     description:
-      "Crispy Oreo waffle topped with Hershey’s syrup, powdered sugar and more Oreos. No chicken.",
+      "Crispy Oreo waffle topped with Hershey's syrup, powdered sugar and more Oreos. No chicken.",
     image: require('../../assets/images/menu/oreo-waffle.webp'),
   },
   {
@@ -355,7 +355,7 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'desserts',
     name: "Milkshake",
     description:
-      "Shake it up with one of our fan-favorite milkshakes. Choose from flavors like Reese’s, Fruity Pebbles, Oreo Blast and Cinnamon Toast Crunch, or keep it classic with Hershey’s Chocolate, Vanilla or Strawberry Shortcake.",
+      "Shake it up with one of our fan-favorite milkshakes. Choose from flavors like Reese's, Fruity Pebbles, Oreo Blast and Cinnamon Toast Crunch, or keep it classic with Hershey's Chocolate, Vanilla or Strawberry Shortcake.",
     image: require('../../assets/images/menu/milkshake.webp'),
   },
   {
