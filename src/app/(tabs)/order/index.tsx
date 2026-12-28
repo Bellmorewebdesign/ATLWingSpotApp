@@ -29,7 +29,7 @@ export default function OrderScreen() {
         <Image
           source={ORDER_BANNER.source}
           style={styles.bannerLarge}
-          contentFit="cover"
+          contentFit="contain"
           accessibilityLabel={ORDER_BANNER.alt}
           accessible
         />
@@ -51,7 +51,7 @@ export default function OrderScreen() {
       <Image
         source={ORDER_BANNER.source}
         style={styles.banner}
-        contentFit="cover"
+        contentFit="contain"
         accessibilityLabel={ORDER_BANNER.alt}
         accessible
       />
@@ -107,9 +107,6 @@ export default function OrderScreen() {
                 </Text>
               </View>
             ) : null}
-            <Text style={styles.small} maxFontSizeMultiplier={1.4}>
-              Orders and payment are completed on Snackpass.
-            </Text>
           </>
         ) : (
           <View style={styles.unavailable}>
@@ -150,9 +147,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   center: { alignItems: 'center', justifyContent: 'center' },
   content: { paddingBottom: space.xxxl },
-  banner: { width: '100%', height: 120, backgroundColor: colors.paper },
-  bannerLarge: { width: '100%', height: 200, backgroundColor: colors.paper },
-  block: { paddingHorizontal: space.xl, paddingTop: space.xl, gap: space.lg },
+  // The photo has a transparent background, so it sits straight on the cream.
+  banner: { width: '100%', height: 150, marginTop: space.sm },
+  bannerLarge: { width: '100%', height: 220, marginTop: space.sm },
+  block: { paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.lg },
   h1: { fontFamily: fonts.display, fontSize: 34, lineHeight: 42, textTransform: 'uppercase', color: colors.ink },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.inkSoft, marginTop: -space.sm },
   storeCard: {
@@ -172,7 +170,6 @@ const styles = StyleSheet.create({
   note: { flexDirection: 'row', gap: space.sm, backgroundColor: colors.cyanTint, borderRadius: radius.md, padding: space.md },
   noteText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink },
   noteStrong: { fontFamily: fonts.bodyHeavy },
-  small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.inkMute, textAlign: 'center', marginTop: -space.sm },
   unavailable: { backgroundColor: colors.creamDeep, borderRadius: radius.md, padding: space.lg, gap: 4 },
   unavailableTitle: { fontFamily: fonts.bodyHeavy, fontSize: 16, color: colors.ink },
   unavailableBody: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.inkSoft },

@@ -4,7 +4,7 @@
 //   ORDER_URL, SOCIAL, BRAND_FACTS  app/src/data/site.js and components/Hero.jsx
 //   TAGLINE                         components/Hero.jsx ("Stay saucy.")
 //   PRICE_NOTE                      ATL-Wing-Spot-Opus-Redesign-Pack/03_VERIFIED_FACTS.json
-//   FEATURED                        components/CraveTrack.jsx (names, photos)
+//   FEATURED                        components/CraveTrack.jsx (names, photos; tenders photo from menu.js)
 //   HERO_IMAGE                      components/SpreadBand.jsx (alt text)
 //
 // Only facts the website already publishes belong here.
@@ -62,7 +62,7 @@ export const FEATURED: FeaturedDish[] = [
   {
     category: 'tenders',
     name: 'Saucy Tenders',
-    image: require('../../assets/images/food/official-saucy-chicken-drip.webp'),
+    image: require('../../assets/images/menu/10-jumbo-tenders.webp'),
   },
   {
     category: 'fries',

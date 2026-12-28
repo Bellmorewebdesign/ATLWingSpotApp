@@ -28,12 +28,14 @@ const SECTIONS: Section[] = MENU_CATEGORIES.map((c) => ({
 })).filter((s) => s.data.length)
 
 export default function MenuScreen() {
-  const params = useLocalSearchParams<{ category?: string }>()
+  const params = useLocalSearchParams<{ category?: string; at?: string }>()
   const listRef = useRef<SectionList<MenuItem, Section>>(null)
   const chipsRef = useRef<ScrollViewInstance>(null)
   const chipX = useRef<Record<string, number>>({})
   const [active, setActive] = useState<MenuCategoryId>(SECTIONS[0].id)
-  // While a chip-triggered scroll is running, don't let the list fight the chips.
+  // After a jump the chosen chip stays lit until the guest drags the list. Short
+  // sections near the end can't reach the top, so scroll position alone would
+  // light the wrong chip.
   const jumping = useRef(false)
 
   const jumpTo = useCallback((id: MenuCategoryId, animated = true) => {
@@ -41,8 +43,7 @@ export default function MenuScreen() {
     if (sectionIndex < 0) return
     setActive(id)
     jumping.current = true
-    listRef.current?.scrollToLocation({ sectionIndex, itemIndex: 0, viewOffset: 64, animated })
-    setTimeout(() => (jumping.current = false), 600)
+    listRef.current?.scrollToLocation({ sectionIndex, itemIndex: 0, animated })
   }, [])
 
   // Home's dish tiles link here with ?category=<id>
@@ -52,7 +53,7 @@ export default function MenuScreen() {
       const t = setTimeout(() => jumpTo(id, false), 50)
       return () => clearTimeout(t)
     }
-  }, [params.category, jumpTo])
+  }, [params.category, params.at, jumpTo])
 
   // Keep the active chip in view.
   useEffect(() => {
@@ -108,7 +109,7 @@ export default function MenuScreen() {
         contentContainerStyle={styles.content}
         ListHeaderComponent={
           <Text style={styles.note} maxFontSizeMultiplier={1.4}>
-            {PRICE_NOTE} See prices when you order.
+            {PRICE_NOTE}
           </Text>
         }
         renderSectionHeader={({ section }) => (
@@ -121,7 +122,11 @@ export default function MenuScreen() {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         onScrollToIndexFailed={() => {}}
-        initialNumToRender={60}
+        // Render every row up front so jumps to any section always land.
+        initialNumToRender={MENU_ITEMS.length + SECTIONS.length * 2}
+        onScrollBeginDrag={() => {
+          jumping.current = false
+        }}
       />
     </View>
   )

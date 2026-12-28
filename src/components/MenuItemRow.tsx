@@ -14,7 +14,6 @@ function MenuItemRowBase({ item }: { item: MenuItem }) {
         // The website has no correct photo of this dish yet; never show a lookalike.
         <View style={[styles.img, styles.noPhoto]}>
           <Image source={LOGO} style={styles.noPhotoLogo} contentFit="contain" />
-          <Text style={styles.noPhotoText}>Photo coming soon</Text>
         </View>
       )}
       <View style={styles.text}>
@@ -42,9 +41,8 @@ const styles = StyleSheet.create({
     padding: space.md,
   },
   img: { width: IMG, height: IMG, borderRadius: radius.sm, backgroundColor: colors.paper },
-  noPhoto: { backgroundColor: colors.creamWarm, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  noPhoto: { backgroundColor: colors.creamWarm, alignItems: 'center', justifyContent: 'center' },
   noPhotoLogo: { width: 72, height: 32, opacity: 0.55 },
-  noPhotoText: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.inkMute },
   text: { flex: 1, gap: 4, paddingVertical: 2 },
   name: { fontFamily: fonts.bodyHeavy, fontSize: 17, lineHeight: 22, color: colors.ink },
   desc: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft },

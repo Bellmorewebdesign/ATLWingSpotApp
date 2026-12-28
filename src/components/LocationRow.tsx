@@ -23,16 +23,18 @@ export function LocationRow({ location: l, selected, onPress, mode = 'open' }: P
       style={({ pressed }) => [styles.card, selected && styles.cardSelected, pressed && styles.pressed]}
     >
       <View style={styles.body}>
-        <Text style={styles.name} maxFontSizeMultiplier={1.4}>
-          {l.name}
-        </Text>
-        {selected ? (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText} maxFontSizeMultiplier={1.2}>
-              My location
-            </Text>
-          </View>
-        ) : null}
+        <View style={styles.nameRow}>
+          <Text style={styles.name} maxFontSizeMultiplier={1.4}>
+            {l.name}
+          </Text>
+          {selected ? (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText} maxFontSizeMultiplier={1.2}>
+                My location
+              </Text>
+            </View>
+          ) : null}
+        </View>
         <Text style={styles.addr} maxFontSizeMultiplier={1.4}>
           {l.street}
           {'\n'}
@@ -47,7 +49,7 @@ export function LocationRow({ location: l, selected, onPress, mode = 'open' }: P
           <Ionicons
             name={selected ? 'checkmark-circle' : 'ellipse-outline'}
             size={26}
-            color={selected ? colors.cyanDeep : colors.creamDeep}
+            color={selected ? colors.cyanDeep : colors.inkMute}
           />
         ) : (
           <Ionicons name="chevron-forward" size={20} color={colors.inkMute} />
@@ -71,17 +73,27 @@ const styles = StyleSheet.create({
   cardSelected: { borderColor: colors.cyan },
   pressed: { opacity: 0.8 },
   body: { flex: 1 },
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm, rowGap: 4 },
   name: { fontFamily: fonts.bodyHeavy, fontSize: 18, lineHeight: 24, color: colors.ink },
   badge: {
-    alignSelf: 'flex-start',
     backgroundColor: colors.cyanTint,
     borderRadius: radius.pill,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    marginTop: 4,
   },
-  badgeText: { fontFamily: fonts.bodyHeavy, fontSize: 11, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.cyanInk },
+  badgeText: {
+    fontFamily: fonts.bodyHeavy,
+    fontSize: 11,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    color: colors.cyanInk,
+  },
   addr: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.inkSoft, marginTop: 4 },
-  hours: { marginTop: space.sm, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  hours: {
+    marginTop: space.sm,
+    paddingTop: space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.line,
+  },
   side: { width: 40, alignItems: 'center', justifyContent: 'center' },
 })

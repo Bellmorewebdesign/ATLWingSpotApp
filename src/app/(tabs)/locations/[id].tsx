@@ -138,7 +138,7 @@ function InfoRow({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  content: { paddingHorizontal: space.xl, paddingTop: space.xs, paddingBottom: space.xxxl },
+  content: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.xxxl },
   kicker: { fontFamily: fonts.bodyHeavy, fontSize: 12, lineHeight: 16, letterSpacing: 1, textTransform: 'uppercase', color: colors.orangeDeep },
   title: { fontFamily: fonts.display, fontSize: 40, lineHeight: 50, textTransform: 'uppercase', color: colors.ink },
   badge: {

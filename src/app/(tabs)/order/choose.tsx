@@ -10,6 +10,7 @@ export default function ChooseLocationScreen() {
     <>
       <Stack.Screen
         options={{
+          headerBackVisible: false,
           headerRight: () => (
             <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" style={styles.close}>
               <Text style={styles.closeText}>Cancel</Text>
